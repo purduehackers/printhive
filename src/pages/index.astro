@@ -15,6 +15,7 @@ const hexagon = 'M37 0 18.5 32 -18.5 32 -37 0 -18.5 -32 18.5 -32Z M26 0 13 22.5 
   <section class="hero">
     <div>
       <h1>HIVE<br /> <span>3d printing</span></h1>
+      <p class="first-print"><a href="/guide">First print? Check file limits and submission steps</a></p>
       <div class="hero-actions">
         <a class="button primary" href={signedIn ? '/submit' : '/sign-in'}>{signedIn ? 'Submit a print' : 'Sign in'}</a>
         <a class="button secondary" href="#printers">Available printers</a>
@@ -97,3 +98,8 @@ const hexagon = 'M37 0 18.5 32 -18.5 32 -37 0 -18.5 -32 18.5 -32Z M26 0 13 22.5 
   </section>
 </Layout>
 
+
+<style>
+  .first-print { margin: 0 0 1.5rem; line-height: 1.5; }
+  .first-print a { color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; }
+</style>

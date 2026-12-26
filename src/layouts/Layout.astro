@@ -4,8 +4,15 @@ import '../styles/installed-app.css';
 import '../styles/member.css';
 import { currentMember } from '../lib/server/member-auth';
 import { currentOperator, legacyTestAuth } from '../lib/server/auth';
-interface Props { title?: string; active?: string }
-const { title = 'Print queue', active = '' } = Astro.props;
+import { config } from '../lib/server/config';
+interface Props {
+  title?: string;
+  active?: string;
+  // The live queue includes user-supplied titles. Only the stable guide belongs in search.
+  guideDescription?: string;
+}
+const { title = 'Print queue', active = '', guideDescription } = Astro.props;
+const guideUrl = new URL('/guide', config().origin).href;
 const member = await currentMember(Astro);
 const operator = await currentOperator(Astro);
 const accountName = member?.provider === 'hive'
@@ -18,7 +25,19 @@ if (member) Astro.response.headers.set('Cache-Control', 'private, no-store');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="Submit STL files and manage the Purdue PrintHive 3D printing queue." />
+    {guideDescription ? (
+      <>
+        <meta name="description" content={guideDescription} />
+        <link rel="canonical" href={guideUrl} />
+        <meta property="og:site_name" content="PrintHive" />
+        <meta property="og:title" content={title + ' · PrintHive'} />
+        <meta property="og:description" content={guideDescription} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={guideUrl} />
+      </>
+    ) : (
+      <meta name="robots" content="noindex, follow" />
+    )}
     <meta name="color-scheme" content="light" />
     <title>{title} · PrintHive</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
