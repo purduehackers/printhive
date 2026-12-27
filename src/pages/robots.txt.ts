@@ -1,11 +1,6 @@
-import { config } from '../lib/server/config';
-
 export function GET() {
-  return new Response([
-    'User-agent: *',
-    'Disallow: /api/',
-    '',
-    'Sitemap: ' + new URL('/sitemap.xml', config().origin).href,
-    '',
-  ].join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  // Crawlers must be able to read the noindex directive on the queue and account pages.
+  return new Response('User-agent: *\nDisallow: /api/\n', {
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
 }

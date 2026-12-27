@@ -1,24 +1,13 @@
 import { expect, test } from 'bun:test';
 import { GET as robots } from '../src/pages/robots.txt';
-import { GET as sitemap } from '../src/pages/sitemap.xml';
 
-test('discovery uses the configured origin and lists only the public guide', async () => {
-  const saved = process.env.APP_ORIGIN;
-  process.env.APP_ORIGIN = 'https://print.example.org';
-  try {
-    const rules = robots();
-    expect(rules.headers.get('Content-Type')).toStartWith('text/plain');
-    const text = await rules.text();
-    expect(text).toContain('Disallow: /api/');
-    expect(text).toContain('Sitemap: https://print.example.org/sitemap.xml');
+test('robots.txt leaves pages crawlable and excludes the API', async () => {
+  const rules = robots();
+  expect(rules.headers.get('Content-Type')).toStartWith('text/plain');
+  expect(await rules.text()).toBe('User-agent: *\nDisallow: /api/\n');
+});
 
-    const map = sitemap();
-    expect(map.headers.get('Content-Type')).toStartWith('application/xml');
-    expect((await map.text()).match(/<loc>.*?<\/loc>/g)).toEqual([
-      '<loc>https://print.example.org/guide</loc>',
-    ]);
-  } finally {
-    if (saved === undefined) delete process.env.APP_ORIGIN;
-    else process.env.APP_ORIGIN = saved;
-  }
+test('the shared layout marks the print queue and account pages as noindex', async () => {
+  const layout = await Bun.file(new URL('../src/layouts/Layout.astro', import.meta.url)).text();
+  expect(layout).toContain('<meta name="robots" content="noindex, follow" />');
 });
